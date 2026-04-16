@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self';">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="author" content="GRC Elite Labs LLC">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMMC Level 2 Assessment — GRC Elite Labs</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;700&display=swap');
+:root{
+  --bg:transparent;--sur:rgba(10,20,50,0.82);--sur2:rgba(6,12,38,0.88);--bdr:rgba(0,100,255,0.35);
+  --blue:#0066ff;--cyan:#00e5ff;--grn:#7fff6e;--org:#ff9f40;
+  --red:#ff4d6d;--txt:#f1f5f9;--mut:#94a3b8;--yel:#ffd166;--vio:#8b5cf6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(135deg,#060d2e 0%,#0a1540 30%,#040e2a 60%,#020818 100%);color:var(--txt);font-family:'IBM Plex Sans',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 900px 700px at 10% 10%,rgba(0,100,255,0.38),transparent 60%),radial-gradient(ellipse 700px 500px at 90% 90%,rgba(100,0,255,0.28),transparent 60%),radial-gradient(ellipse 600px 400px at 50% 50%,rgba(0,200,255,0.12),transparent 70%);pointer-events:none;z-index:0}
+
+.layout{display:grid;grid-template-columns:280px 1fr;min-height:100vh;position:relative;z-index:1}
+
+/* ── SIDEBAR ── */
+.side{background:var(--sur);border-right:1px solid var(--bdr);display:flex;flex-direction:column;position:sticky;top:0;max-height:100vh;overflow:hidden}
+.side-top{padding:1.25rem;border-bottom:1px solid var(--bdr);flex-shrink:0}
+.side-tag{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--blue);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.25rem}
+.side-title{font-size:1rem;font-weight:700;margin-bottom:.15rem}
+.side-sub{font-size:.72rem;color:var(--mut)}
+
+/* SPRS Score Ring */
+.sprs-wrap{padding:1.25rem;border-bottom:1px solid var(--bdr);flex-shrink:0;text-align:center}
+.sprs-label{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--mut);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.75rem}
+.ring-wrap{position:relative;width:120px;height:120px;margin:0 auto .75rem}
+.ring-svg{width:120px;height:120px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--sur2);stroke-width:10}
+.ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .6s ease,stroke .4s}
+.ring-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-score{font-family:'IBM Plex Mono',monospace;font-size:1.5rem;font-weight:600;line-height:1}
+.ring-max{font-size:.65rem;color:var(--mut);margin-top:.1rem}
+.sprs-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.sprs-stat{background:var(--sur2);border:1px solid var(--bdr);border-radius:8px;padding:.55rem .65rem;text-align:center}
+.sprs-val{font-family:'IBM Plex Mono',monospace;font-size:1rem;font-weight:600}
+.sprs-lbl{font-size:.62rem;color:var(--mut);margin-top:.1rem;text-transform:uppercase;letter-spacing:.05em}
+
+/* Domain nav */
+.dom-list{flex:1;overflow-y:auto;padding:.75rem}
+.dom-btn{display:flex;align-items:center;gap:.6rem;padding:.55rem .75rem;border-radius:8px;border:1px solid transparent;background:transparent;cursor:pointer;transition:all .2s;width:100%;text-align:left;margin-bottom:.2rem}
+.dom-btn:hover{background:rgba(255,255,255,.04);border-color:var(--bdr)}
+.dom-btn.active{background:rgba(0,102,255,.1);border-color:rgba(0,102,255,.3)}
+.dom-code{font-family:'IBM Plex Mono',monospace;font-size:.68rem;font-weight:600;color:var(--blue);min-width:28px}
+.dom-name{font-size:.75rem;color:var(--txt);flex:1;line-height:1.3}
+.dom-prog{display:flex;flex-direction:column;align-items:flex-end;gap:.2rem}
+.dom-count{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--mut)}
+.dom-bar{width:44px;height:8px;background:var(--sur2);border-radius:999px;overflow:hidden}
+.dom-bar-fill{height:100%;border-radius:999px;transition:width .4s,background .4s}
+
+/* ── MAIN ── */
+.main{padding:1.75rem 2rem;overflow-y:auto}
+header{margin-bottom:1.5rem;border-left:3px solid var(--blue);padding-left:1.25rem;animation:fi .5s ease}
+.htag{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--blue);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.3rem}
+h1{font-size:1.7rem;font-weight:700;letter-spacing:-.02em}
+.hsub{color:var(--mut);font-size:.85rem;margin-top:.3rem}
+
+/* Toolbar */
+.toolbar{display:flex;gap:.75rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:1.5rem;
+  background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:1rem 1.25rem;animation:fi .5s ease .1s both}
+.f{display:flex;flex-direction:column;gap:.3rem}
+.f label{font-family:'IBM Plex Mono',monospace;font-size:.63rem;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.f input,.f select{background:var(--sur2);border:1px solid var(--bdr);border-radius:8px;color:var(--txt);font-family:'IBM Plex Sans',sans-serif;font-size:.82rem;padding:.45rem .7rem;outline:none;transition:border .2s}
+.f input:focus,.f select:focus{border-color:rgba(0,102,255,.5)}
+.f select option{background:#0a0a1a}
+.btn{font-family:'IBM Plex Mono',monospace;font-size:.7rem;font-weight:600;letter-spacing:.08em;padding:.48rem .9rem;border-radius:8px;border:1px solid;cursor:pointer;transition:all .2s;text-transform:uppercase;white-space:nowrap;background:transparent}
+.btn-b{border-color:rgba(0,102,255,.5);color:#6699ff}.btn-b:hover{background:rgba(0,102,255,.15)}
+.btn-g{border-color:rgba(127,255,110,.35);color:var(--grn)}.btn-g:hover{background:rgba(127,255,110,.12)}
+.btn-o{border-color:rgba(255,159,64,.35);color:var(--org)}.btn-o:hover{background:rgba(255,159,64,.12)}
+.btn-r{border-color:rgba(255,77,109,.35);color:var(--red)}.btn-r:hover{background:rgba(255,77,109,.12)}
+
+/* Domain header */
+.dom-header{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;animation:fi .4s ease}
+.dom-header-top{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem}
+.dom-badge{font-family:'IBM Plex Mono',monospace;font-size:.72rem;font-weight:600;color:#fff;background:var(--blue);padding:.3rem .7rem;border-radius:6px;letter-spacing:.05em}
+.dom-htitle{font-size:1.1rem;font-weight:700}
+.dom-hprac{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--mut)}
+.dom-prog-row{display:flex;align-items:center;gap:1rem}
+.dom-prog-bar{flex:1;height:11px;background:var(--sur2);border-radius:999px;overflow:hidden}
+.dom-prog-fill{height:100%;border-radius:999px;transition:width .5s,background .5s}
+.dom-prog-pct{font-family:'IBM Plex Mono',monospace;font-size:1.15rem;font-weight:700;min-width:58px;text-align:right;letter-spacing:-.02em;transition:color .4s,text-shadow .4s}
+
+/* Practice cards */
+.prac-card{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;margin-bottom:.6rem;overflow:hidden;transition:border .2s}
+.prac-card:hover{border-color:rgba(0,102,255,.25)}
+.prac-card.met{border-left:3px solid var(--grn)}
+.prac-card.not-met{border-left:3px solid var(--red)}
+.prac-card.partial{border-left:3px solid var(--yel)}
+.prac-card.poam{border-left:3px solid var(--org)}
+.prac-card.na{border-left:3px solid var(--mut)}
+.prac-head{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;cursor:pointer}
+.prac-id{font-family:'IBM Plex Mono',monospace;font-size:.72rem;font-weight:600;color:var(--blue);min-width:72px}
+.prac-name{font-size:.82rem;font-weight:600;flex:1;line-height:1.4}
+.prac-pts{font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--mut);white-space:nowrap}
+.chevron{font-size:.65rem;color:var(--mut);transition:transform .2s;flex-shrink:0}
+.prac-card.open .chevron{transform:rotate(90deg)}
+.prac-body{display:none;padding:0 1rem 1rem;border-top:1px solid var(--bdr)}
+.prac-card.open .prac-body{display:block;padding-top:.85rem}
+.prac-desc{margin-bottom:1rem;background:var(--sur2);border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.06)}
+.prac-desc-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem 1rem;border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.03)}
+.prac-desc-label{font-family:'IBM Plex Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.35)}
+.nist-ref{display:inline-flex;align-items:center;gap:.35rem;font-family:'IBM Plex Mono',monospace;font-size:.62rem;font-weight:600;color:#29DBF6;background:rgba(41,219,246,0.08);border:1px solid rgba(41,219,246,0.25);border-radius:6px;padding:.22rem .6rem;text-decoration:none;letter-spacing:.04em;transition:all .2s;white-space:nowrap}
+.nist-ref:hover{background:rgba(41,219,246,0.18);border-color:rgba(41,219,246,0.5);box-shadow:0 0 10px rgba(41,219,246,0.2);color:#29DBF6}
+.nist-ref-icon{font-size:.7rem}
+.prac-desc-body{font-size:.82rem;color:rgba(226,232,240,.82);line-height:1.7;padding:.85rem 1rem}
+
+/* Assessment fields */
+.assess-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.fl{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--mut);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.3rem}
+.fi{background:#ffffff;border:1.5px solid rgba(0,0,0,0.15);border-radius:8px;color:#111827;font-family:'IBM Plex Sans',sans-serif;font-size:.82rem;font-weight:600;padding:.5rem .8rem;outline:none;transition:border .2s,box-shadow .2s;width:100%;word-break:break-word;overflow-wrap:break-word}
+.fi:focus{border-color:rgba(41,219,246,.6);box-shadow:0 0 0 3px rgba(41,219,246,.12)}
+.fi::placeholder{color:#9ca3af;font-weight:400}
+.fi.ta{resize:vertical;min-height:110px;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+.fi select,.fi option{background:#0a0a1a;color:#e2e8f0}
+.full{margin-bottom:.75rem}
+.poam-flag{display:inline-flex;align-items:center;gap:.4rem;font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--org);background:rgba(255,159,64,.1);border:1px solid rgba(255,159,64,.25);padding:.25rem .6rem;border-radius:6px;margin-top:.5rem}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:.62rem;font-weight:600;padding:.18rem .5rem;border-radius:999px;letter-spacing:.04em;white-space:nowrap}
+.b-met{background:rgba(127,255,110,.15);color:var(--grn);border:1px solid rgba(127,255,110,.3)}
+.b-not{background:rgba(255,77,109,.15);color:var(--red);border:1px solid rgba(255,77,109,.3)}
+.b-part{background:rgba(255,209,102,.15);color:var(--yel);border:1px solid rgba(255,209,102,.3)}
+.b-poam{background:rgba(255,159,64,.15);color:var(--org);border:1px solid rgba(255,159,64,.3)}
+.b-na{background:rgba(100,116,139,.15);color:var(--mut);border:1px solid rgba(100,116,139,.2)}
+
+/* Alert banner */
+.alert{background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.2);border-radius:10px;padding:.85rem 1rem;margin-bottom:1.25rem;font-size:.82rem;color:rgba(226,232,240,.8);display:none}
+.alert.show{display:flex;align-items:center;gap:.75rem}
+
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.main{padding:.5rem}}
+
+/* ── CUSTOM STATUS PICKER ───────────────────────────────────────── */
+.sp-wrap{position:relative;width:100%}
+.sp-trigger{
+  display:flex;align-items:center;gap:.55rem;
+  background:rgba(8,14,36,0.92);
+  border:1.5px solid rgba(255,255,255,0.13);
+  border-radius:10px;padding:.55rem .85rem;
+  cursor:pointer;transition:border .2s,box-shadow .2s;
+  width:100%;font-family:'IBM Plex Sans',sans-serif;
+  font-size:.82rem;font-weight:500;color:#94a3b8;
+  user-select:none;
+}
+.sp-trigger:hover{border-color:rgba(0,102,255,0.45);box-shadow:0 0 0 3px rgba(0,102,255,0.08)}
+.sp-trigger.sp-open{border-color:rgba(0,102,255,0.55);box-shadow:0 0 0 3px rgba(0,102,255,0.12)}
+.sp-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;transition:background .2s}
+.sp-label{flex:1;text-align:left}
+.sp-caret{font-size:.6rem;opacity:.5;transition:transform .2s;margin-left:auto}
+.sp-trigger.sp-open .sp-caret{transform:rotate(180deg)}
+
+.sp-menu{
+  position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:500;
+  background:rgba(6,10,28,0.97);
+  border:1.5px solid rgba(0,102,255,0.3);
+  border-radius:12px;overflow:hidden;
+  box-shadow:0 12px 40px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.04);
+  display:none;
+  animation:spIn .15s ease;
+}
+.sp-wrap.sp-open .sp-menu{display:block}
+@keyframes spIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+.sp-opt{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.62rem 1rem;cursor:pointer;
+  transition:background .15s;font-size:.82rem;font-weight:500;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.sp-opt:last-child{border-bottom:none}
+.sp-opt:hover{background:rgba(255,255,255,0.05)}
+.sp-opt.sp-selected{background:rgba(0,102,255,0.1)}
+.sp-opt-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0}
+.sp-opt-text{flex:1;color:#e2e8f0}
+.sp-opt-check{font-size:.7rem;color:rgba(0,229,255,0.8);opacity:0}
+.sp-opt.sp-selected .sp-opt-check{opacity:1}
+
+/* status-specific icon dot colors on trigger */
+.sp-dot-met{background:#7fff6e;box-shadow:0 0 6px rgba(127,255,110,0.6)}
+.sp-dot-not{background:#ff4d6d;box-shadow:0 0 6px rgba(255,77,109,0.6)}
+.sp-dot-part{background:#ffd166;box-shadow:0 0 6px rgba(255,209,102,0.5)}
+.sp-dot-poam{background:#ff9f40;box-shadow:0 0 6px rgba(255,159,64,0.5)}
+.sp-dot-na{background:#64748b}
+.sp-dot-none{background:rgba(255,255,255,0.18)}
+
+/* colored option rows */
+.sp-opt-met .sp-opt-text{color:#7fff6e}
+.sp-opt-not .sp-opt-text{color:#ff4d6d}
+.sp-opt-part .sp-opt-text{color:#ffd166}
+.sp-opt-poam .sp-opt-text{color:#ff9f40}
+.sp-opt-na .sp-opt-text{color:#94a3b8}
+
+/* ── WHITE INPUT FIELDS (user data entry) ─────────────────────────────── */
+/* Form inputs where users type: name, owner, evidence, notes, dates, etc. */
+.f input, .f textarea,
+.add-form input, .add-form textarea,
+.add-form .f input, .add-form .f textarea,
+.field input, .field textarea,
+.check-notes input,
+.log-add input,
+.evidence-input,
+.assessor-input,
+.modal-input,
+.tnote,
+.tinput,
+tbody td input[type="text"], tbody td textarea {
+  background: #ffffff !important;
+  color: #111827 !important;
+  font-weight: 600 !important;
+  border: 1.5px solid rgba(0,0,0,0.15) !important;
+  border-radius: 7px !important;
+}
+.f input::placeholder, .f textarea::placeholder,
+.add-form input::placeholder, .add-form textarea::placeholder,
+.field input::placeholder, .field textarea::placeholder,
+.check-notes input::placeholder,
+.log-add input::placeholder,
+.evidence-input::placeholder,
+.assessor-input::placeholder,
+.modal-input::placeholder,
+.tnote::placeholder,
+.tinput::placeholder {
+  color: #9ca3af !important;
+  font-weight: 400 !important;
+}
+.f input:focus, .f textarea:focus,
+.add-form input:focus, .add-form textarea:focus,
+.field input:focus, .field textarea:focus,
+.evidence-input:focus, .assessor-input:focus,
+.modal-input:focus, .tnote:focus, .tinput:focus {
+  border-color: rgba(41,219,246,0.6) !important;
+  box-shadow: 0 0 0 3px rgba(41,219,246,0.12) !important;
+  outline: none !important;
+}
+/* Keep SELECT dropdowns dark — they're navigation, not data entry */
+.f select, .add-form select, .field select,
+.ctrl-filters select, .filters select {
+  background: rgba(255,255,255,0.06) !important;
+  color: #e2e8f0 !important;
+  font-weight: 500 !important;
+}
+/* Labels above inputs — make them crisp */
+.f label, .field label, .add-form label {
+  font-weight: 700 !important;
+  color: rgba(255,255,255,0.85) !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+
+
+/* ── DOMAIN COLORS ──────────────────────────────────────────────── */
+
+.dom-color-AC .dom-code,
+.dom-color-AC .prac-id { color: #29DBF6 !important; }
+.dom-color-AC.dom-btn.active { background: rgba(41,219,246,0.12) !important; border-color: rgba(41,219,246,0.4) !important; }
+.dom-color-AC .dom-bar-fill { background: #29DBF6 !important; }
+.dom-badge-AC { background: #29DBF6 !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-AC { background: linear-gradient(90deg,#29DBF6,#29DBF6aa) !important; }
+.prac-card-AC:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(41,219,246,0.35) !important;
+  box-shadow: 0 2px 16px rgba(41,219,246,0.08) !important;
+}
+
+.dom-color-AT .dom-code,
+.dom-color-AT .prac-id { color: #A78BFA !important; }
+.dom-color-AT.dom-btn.active { background: rgba(167,139,250,0.12) !important; border-color: rgba(167,139,250,0.4) !important; }
+.dom-color-AT .dom-bar-fill { background: #A78BFA !important; }
+.dom-badge-AT { background: #A78BFA !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-AT { background: linear-gradient(90deg,#A78BFA,#A78BFAaa) !important; }
+.prac-card-AT:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(167,139,250,0.35) !important;
+  box-shadow: 0 2px 16px rgba(167,139,250,0.08) !important;
+}
+
+.dom-color-AU .dom-code,
+.dom-color-AU .prac-id { color: #34D399 !important; }
+.dom-color-AU.dom-btn.active { background: rgba(52,211,153,0.12) !important; border-color: rgba(52,211,153,0.4) !important; }
+.dom-color-AU .dom-bar-fill { background: #34D399 !important; }
+.dom-badge-AU { background: #34D399 !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-AU { background: linear-gradient(90deg,#34D399,#34D399aa) !important; }
+.prac-card-AU:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(52,211,153,0.35) !important;
+  box-shadow: 0 2px 16px rgba(52,211,153,0.08) !important;
+}
+
+.dom-color-CM .dom-code,
+.dom-color-CM .prac-id { color: #F59E0B !important; }
+.dom-color-CM.dom-btn.active { background: rgba(245,158,11,0.12) !important; border-color: rgba(245,158,11,0.4) !important; }
+.dom-color-CM .dom-bar-fill { background: #F59E0B !important; }
+.dom-badge-CM { background: #F59E0B !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-CM { background: linear-gradient(90deg,#F59E0B,#F59E0Baa) !important; }
+.prac-card-CM:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(245,158,11,0.35) !important;
+  box-shadow: 0 2px 16px rgba(245,158,11,0.08) !important;
+}
+
+.dom-color-IA .dom-code,
+.dom-color-IA .prac-id { color: #60A5FA !important; }
+.dom-color-IA.dom-btn.active { background: rgba(96,165,250,0.12) !important; border-color: rgba(96,165,250,0.4) !important; }
+.dom-color-IA .dom-bar-fill { background: #60A5FA !important; }
+.dom-badge-IA { background: #60A5FA !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-IA { background: linear-gradient(90deg,#60A5FA,#60A5FAaa) !important; }
+.prac-card-IA:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(96,165,250,0.35) !important;
+  box-shadow: 0 2px 16px rgba(96,165,250,0.08) !important;
+}
+
+.dom-color-IR .dom-code,
+.dom-color-IR .prac-id { color: #F87171 !important; }
+.dom-color-IR.dom-btn.active { background: rgba(248,113,113,0.12) !important; border-color: rgba(248,113,113,0.4) !important; }
+.dom-color-IR .dom-bar-fill { background: #F87171 !important; }
+.dom-badge-IR { background: #F87171 !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-IR { background: linear-gradient(90deg,#F87171,#F87171aa) !important; }
+.prac-card-IR:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(248,113,113,0.35) !important;
+  box-shadow: 0 2px 16px rgba(248,113,113,0.08) !important;
+}
+
+.dom-color-MA .dom-code,
+.dom-color-MA .prac-id { color: #FB923C !important; }
+.dom-color-MA.dom-btn.active { background: rgba(251,146,60,0.12) !important; border-color: rgba(251,146,60,0.4) !important; }
+.dom-color-MA .dom-bar-fill { background: #FB923C !important; }
+.dom-badge-MA { background: #FB923C !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-MA { background: linear-gradient(90deg,#FB923C,#FB923Caa) !important; }
+.prac-card-MA:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(251,146,60,0.35) !important;
+  box-shadow: 0 2px 16px rgba(251,146,60,0.08) !important;
+}
+
+.dom-color-MP .dom-code,
+.dom-color-MP .prac-id { color: #E879F9 !important; }
+.dom-color-MP.dom-btn.active { background: rgba(232,121,249,0.12) !important; border-color: rgba(232,121,249,0.4) !important; }
+.dom-color-MP .dom-bar-fill { background: #E879F9 !important; }
+.dom-badge-MP { background: #E879F9 !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-MP { background: linear-gradient(90deg,#E879F9,#E879F9aa) !important; }
+.prac-card-MP:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(232,121,249,0.35) !important;
+  box-shadow: 0 2px 16px rgba(232,121,249,0.08) !important;
+}
+
+.dom-color-PE .dom-code,
+.dom-color-PE .prac-id { color: #4ADE80 !important; }
+.dom-color-PE.dom-btn.active { background: rgba(74,222,128,0.12) !important; border-color: rgba(74,222,128,0.4) !important; }
+.dom-color-PE .dom-bar-fill { background: #4ADE80 !important; }
+.dom-badge-PE { background: #4ADE80 !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-PE { background: linear-gradient(90deg,#4ADE80,#4ADE80aa) !important; }
+.prac-card-PE:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(74,222,128,0.35) !important;
+  box-shadow: 0 2px 16px rgba(74,222,128,0.08) !important;
+}
+
+.dom-color-PS .dom-code,
+.dom-color-PS .prac-id { color: #FACC15 !important; }
+.dom-color-PS.dom-btn.active { background: rgba(250,204,21,0.12) !important; border-color: rgba(250,204,21,0.4) !important; }
+.dom-color-PS .dom-bar-fill { background: #FACC15 !important; }
+.dom-badge-PS { background: #FACC15 !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-PS { background: linear-gradient(90deg,#FACC15,#FACC15aa) !important; }
+.prac-card-PS:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(250,204,21,0.35) !important;
+  box-shadow: 0 2px 16px rgba(250,204,21,0.08) !important;
+}
+
+.dom-color-RA .dom-code,
+.dom-color-RA .prac-id { color: #F472B6 !important; }
+.dom-color-RA.dom-btn.active { background: rgba(244,114,182,0.12) !important; border-color: rgba(244,114,182,0.4) !important; }
+.dom-color-RA .dom-bar-fill { background: #F472B6 !important; }
+.dom-badge-RA { background: #F472B6 !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-RA { background: linear-gradient(90deg,#F472B6,#F472B6aa) !important; }
+.prac-card-RA:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(244,114,182,0.35) !important;
+  box-shadow: 0 2px 16px rgba(244,114,182,0.08) !important;
+}
+
+.dom-color-CA .dom-code,
+.dom-color-CA .prac-id { color: #38BDF8 !important; }
+.dom-color-CA.dom-btn.active { background: rgba(56,189,248,0.12) !important; border-color: rgba(56,189,248,0.4) !important; }
+.dom-color-CA .dom-bar-fill { background: #38BDF8 !important; }
+.dom-badge-CA { background: #38BDF8 !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-CA { background: linear-gradient(90deg,#38BDF8,#38BDF8aa) !important; }
+.prac-card-CA:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(56,189,248,0.35) !important;
+  box-shadow: 0 2px 16px rgba(56,189,248,0.08) !important;
+}
+
+.dom-color-SC .dom-code,
+.dom-color-SC .prac-id { color: #818CF8 !important; }
+.dom-color-SC.dom-btn.active { background: rgba(129,140,248,0.12) !important; border-color: rgba(129,140,248,0.4) !important; }
+.dom-color-SC .dom-bar-fill { background: #818CF8 !important; }
+.dom-badge-SC { background: #818CF8 !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-SC { background: linear-gradient(90deg,#818CF8,#818CF8aa) !important; }
+.prac-card-SC:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(129,140,248,0.35) !important;
+  box-shadow: 0 2px 16px rgba(129,140,248,0.08) !important;
+}
+
+.dom-color-SI .dom-code,
+.dom-color-SI .prac-id { color: #2DD4BF !important; }
+.dom-color-SI.dom-btn.active { background: rgba(45,212,191,0.12) !important; border-color: rgba(45,212,191,0.4) !important; }
+.dom-color-SI .dom-bar-fill { background: #2DD4BF !important; }
+.dom-badge-SI { background: #2DD4BF !important; color: #000 !important; font-weight: 800 !important; }
+.dom-prog-fill-SI { background: linear-gradient(90deg,#2DD4BF,#2DD4BFaa) !important; }
+.prac-card-SI:not(.met):not(.not-met):not(.partial):not(.poam):not(.na):hover {
+  border-color: rgba(45,212,191,0.35) !important;
+  box-shadow: 0 2px 16px rgba(45,212,191,0.08) !important;
+}
+
+
+/* Status/filter selects stay dark — navigation controls, not data entry */
+select.fi {
+  background: rgba(10,14,30,0.90) !important;
+  color: #e2e8f0 !important;
+  font-weight: 500 !important;
+  border: 1px solid rgba(255,255,255,0.15) !important;
+}
+select.fi option { background: #0a0a1a !important; color: #e2e8f0 !important; }
+
+
+/* ── EVIDENCE ATTACHMENTS ───────────────────────────────────────────── */
+.attach-section{margin-top:.85rem;padding-top:.85rem;border-top:1px solid rgba(255,255,255,0.07)}
+.attach-label{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:rgba(255,255,255,0.5);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+.attach-drop{border:2px dashed rgba(255,255,255,0.15);border-radius:10px;padding:1.1rem;text-align:center;cursor:pointer;transition:all .2s;background:rgba(255,255,255,0.02);position:relative}
+.attach-drop:hover,.attach-drop.drag-over{border-color:rgba(41,219,246,0.5);background:rgba(41,219,246,0.05)}
+.attach-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.attach-drop-icon{font-size:1.6rem;margin-bottom:.3rem}
+.attach-drop-text{font-size:.75rem;color:rgba(255,255,255,0.45);line-height:1.5}
+.attach-drop-text strong{color:rgba(41,219,246,0.85);font-weight:700}
+.attach-grid{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+.attach-thumb{position:relative;width:80px;height:80px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);background:#0a0a1a;flex-shrink:0;cursor:pointer;transition:transform .15s}
+.attach-thumb:hover{transform:scale(1.05)}
+.attach-thumb img{width:100%;height:100%;object-fit:cover}
+.attach-thumb-pdf{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:2px}
+.attach-thumb-name{font-size:.5rem;color:rgba(255,255,255,0.5);text-align:center;padding:0 4px;word-break:break-all;line-height:1.2;max-height:28px;overflow:hidden}
+.attach-del{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:rgba(255,50,50,0.85);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s;border:none;line-height:1}
+.attach-thumb:hover .attach-del{opacity:1}
+.attach-count{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:rgba(41,219,246,0.7);margin-left:auto}
+/* Lightbox */
+.attach-lb{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.92);align-items:center;justify-content:center;padding:2rem}
+.attach-lb.open{display:flex}
+.attach-lb img{max-width:90vw;max-height:85vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+.attach-lb-close{position:fixed;top:1.5rem;right:2rem;color:#fff;font-size:2rem;cursor:pointer;opacity:.7;transition:opacity .2s;background:none;border:none;line-height:1}
+.attach-lb-close:hover{opacity:1}
+
+
+/* ── READABILITY: solid font colors throughout ─────────────────── */
+body, p, span, div, td, th, li {
+  color: var(--txt);
+}
+h1, h2, h3, h4, h5, h6 {
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+}
+label, .fl, .f label, .field label, .add-form label,
+.section-title, .htag, .dom-htitle, .dom-name,
+.ctrl-title, .side-tag, .sprs-label, .prac-name,
+.check-title, .phase-title, .card-title, .tool-title {
+  color: #f1f5f9 !important;
+}
+.section-badge, .badge, .sub, .hsub, .prac-desc,
+.ctrl-desc, .check-desc, .desc, .note, .hint,
+.side-sub, .dom-hprac, .dom-count, .prac-pts,
+p:not([class]), small {
+  color: #cbd5e1 !important;
+}
+.mut, [style*="color:var(--mut)"], [style*="color: var(--mut)"] {
+  color: #94a3b8 !important;
+}
+/* Table text */
+tbody td {
+  color: #f1f5f9 !important;
+}
+tbody td .empty, .empty {
+  color: #94a3b8 !important;
+  font-style: italic;
+}
+/* Toolbar / header area */
+header *, .toolbar *, .side * {
+  color: inherit;
+}
+
+</style>
+
+<style>
+/* === MIAMI VICE GLASS === */
+.section-card,.ctrl-card,.sc,.add-form,.filter-bar,.toolbar,.twrap,
+.q-card,.ig-card,.saq-result,.req-item,.sg-table,.controls-table thead,
+div[style*="background:var(--sur)"],div[style*="background:var(--sur2)"] {
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+/* Boost text contrast on colorful bg */
+body { text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+thead th, .ctrl-id, .sg-id, .htag, .section-title, h1 { text-shadow: none; }
+/* Make cards pop with a subtle glow border */
+.section-card, .ctrl-card, .sc {
+  box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08) !important;
+}
+/* Keep dropdown options dark and readable */
+select option { background: #0a0a1a !important; color: #e2e8f0 !important; text-shadow: none; }
+</style>
+<meta name="googlebot" content="noindex, nofollow">
+<style>
+/* GRC Elite Labs - custom dark scrollbar, no double scrollbar in iframe */
+html { overflow-x: hidden; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0); }
+::-webkit-scrollbar-thumb { background: rgba(41,219,246,0.35); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(41,219,246,0.65); }
+* { scrollbar-width: thin; scrollbar-color: rgba(41,219,246,0.35) transparent; }
+</style>
+</head>
+<body>
+
+
+</div>
+
+<div style="position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden">
+  <div style="position:absolute;top:-200px;left:-200px;width:600px;height:600px;border-radius:50%;background:rgba(0,100,255,0.18);filter:blur(120px);animation:orb1 12s ease-in-out infinite alternate"></div>
+  <div style="position:absolute;bottom:-200px;right:-200px;width:500px;height:500px;border-radius:50%;background:rgba(100,0,255,0.15);filter:blur(100px);animation:orb2 15s ease-in-out infinite alternate"></div>
+  <div style="position:absolute;top:40%;left:40%;width:400px;height:400px;border-radius:50%;background:rgba(0,200,255,0.08);filter:blur(90px);animation:orb3 18s ease-in-out infinite alternate"></div>
+</div>
+<div style="position:fixed;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#0064ff,#6400ff,#00c8ff);z-index:999;opacity:0.9"></div>
+<style>
+@keyframes orb1{0%{transform:translate(0,0) scale(1)}100%{transform:translate(80px,60px) scale(1.15)}}
+@keyframes orb2{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-60px,-80px) scale(1.2)}}
+@keyframes orb3{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,-40px) scale(0.9)}}
+
+/* Save toast */
+.save-toast{position:fixed;bottom:24px;right:24px;background:rgba(127,255,110,.95);color:#0a0a1a;
+  font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:700;padding:.65rem 1.5rem;
+  border-radius:10px;z-index:500;transform:translateY(80px);transition:transform .3s ease;letter-spacing:.04em}
+.save-toast.show{transform:translateY(0)}
+
+/* ══════════════════════════════════════════════════════════════════════
+   PRINT STYLES — Professional report output
+   ══════════════════════════════════════════════════════════════════════ */
+@media print {
+  /* ── Reset to white background, black text ────────────────────────── */
+  *, *::before, *::after {
+    background: #fff !important;
+    color: #111 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html, body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body::before, body::after {
+    display: none !important;
+  }
+
+  /* ── Hide interactive / non-printable elements ───────────────────── */
+  .btn, .del-btn, button,
+  .toolbar, .add-form, .add-hint,
+  .export-bar, .action-bar, .actions,
+  .filter-bar, .filters, .ctrl-filters,
+  .tabs, .tab, .tab-bar,
+  .modal-overlay, .modal-box,
+  .save-toast, .save-row,
+  [onclick*="toggle"], [onclick*="print"],
+  [onclick*="export"], [onclick*="download"],
+  [onclick*="clear"], [onclick*="save"],
+  [onclick*="grcSave"], [onclick*="grcClear"],
+  nav, .side, .sidebar,
+  input[type="checkbox"], input[type="radio"],
+  select, .threat-arrow, .owner-arrow,
+  .threat-dropdown, .owner-dropdown,
+  .risk-multiselect-panel, .risk-ms-tags,
+  [style*="position:fixed"][style*="pointer-events:none"],
+  [style*="position:fixed"][style*="height:4px"],
+  [style*="animation:orb"],
+  footer {
+    display: none !important;
+  }
+
+  /* ── Container layout ────────────────────────────────────────────── */
+  .wrap, .main, .content, [class*="container"],
+  div[style*="max-width"] {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* ── Headers ─────────────────────────────────────────────────────── */
+  header, .header {
+    border-left: 4px solid #333 !important;
+    padding-left: 12px !important;
+    margin-bottom: 16px !important;
+    page-break-after: avoid !important;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: #000 !important;
+    font-weight: 700 !important;
+    page-break-after: avoid !important;
+  }
+
+  h1 { font-size: 18pt !important; }
+  h2 { font-size: 14pt !important; }
+  h3 { font-size: 12pt !important; }
+
+  .htag, .section-title, .form-title,
+  [class*="tag"], [class*="subtitle"] {
+    color: #444 !important;
+    font-size: 9pt !important;
+  }
+
+  .hsub, .desc, .description, p {
+    color: #333 !important;
+    font-size: 10pt !important;
+  }
+
+  /* ── Stats / Summary Cards ───────────────────────────────────────── */
+  .stats, .summary-grid, [class*="stat-grid"] {
+    display: flex !important;
+    gap: 12px !important;
+    margin-bottom: 16px !important;
+    page-break-inside: avoid !important;
+  }
+
+  .sc, .summary-card, [class*="stat-card"] {
+    border: 1.5px solid #ccc !important;
+    border-radius: 6px !important;
+    padding: 8px 12px !important;
+    flex: 1 !important;
+    text-align: center !important;
+  }
+
+  .sv, .count, [class*="stat-val"] {
+    font-size: 18pt !important;
+    font-weight: 700 !important;
+  }
+
+  .sl, .label, [class*="stat-label"] {
+    font-size: 8pt !important;
+    color: #666 !important;
+    text-transform: uppercase !important;
+  }
+
+  /* ── Tables — the core printable content ─────────────────────────── */
+  .twrap, .risk-table-wrap, [class*="table-wrap"],
+  div[style*="overflow-x:auto"], div[style*="overflow-y:auto"],
+  div[style*="max-height"] {
+    overflow: visible !important;
+    max-height: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  table {
+    width: 100% !important;
+    min-width: unset !important;
+    border-collapse: collapse !important;
+    font-size: 9pt !important;
+    page-break-inside: auto !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  thead th {
+    background: #f0f0f0 !important;
+    color: #000 !important;
+    font-weight: 700 !important;
+    font-size: 8pt !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    padding: 6px 8px !important;
+    border: 1px solid #ccc !important;
+    text-align: left !important;
+    position: static !important;
+  }
+
+  tbody td {
+    color: #111 !important;
+    padding: 6px 8px !important;
+    border: 1px solid #ddd !important;
+    font-size: 9pt !important;
+    vertical-align: top !important;
+    word-wrap: break-word !important;
+  }
+
+  tbody tr {
+    page-break-inside: avoid !important;
+    cursor: default !important;
+    border-left: none !important;
+  }
+
+  tbody tr:nth-child(even) td {
+    background: #f8f8f8 !important;
+  }
+
+  tbody tr:hover td {
+    background: inherit !important;
+  }
+
+  /* ── Badges — print with visible borders ─────────────────────────── */
+  .badge, [class*="badge"], [class*="pill"] {
+    border: 1.5px solid #999 !important;
+    border-radius: 3px !important;
+    padding: 1px 6px !important;
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+    background: #fff !important;
+  }
+
+  /* Severity badges — keep color distinction */
+  .b-crit, .badge-critical, [class*="crit"] {
+    color: #c0392b !important;
+    border-color: #c0392b !important;
+  }
+  .b-high, .badge-high, [class*="b-high"] {
+    color: #d35400 !important;
+    border-color: #d35400 !important;
+  }
+  .b-med, .badge-medium, [class*="b-med"] {
+    color: #7d6608 !important;
+    border-color: #b7950b !important;
+  }
+  .b-low, .badge-low, [class*="b-low"] {
+    color: #1e8449 !important;
+    border-color: #1e8449 !important;
+  }
+
+  /* Status badges */
+  .b-open, [class*="b-open"] {
+    color: #c0392b !important;
+    border-color: #c0392b !important;
+  }
+  .b-prog, [class*="b-prog"] {
+    color: #d35400 !important;
+    border-color: #d35400 !important;
+  }
+  .b-del, [class*="b-del"] {
+    color: #6c3483 !important;
+    border-color: #6c3483 !important;
+  }
+  .b-done, [class*="b-done"] {
+    color: #1e8449 !important;
+    border-color: #1e8449 !important;
+  }
+
+  /* Risk rating badges */
+  .badge-critical, [class*="Critical"] { color: #c0392b !important; border-color: #c0392b !important; }
+  .badge-high, [class*="High"] { color: #d35400 !important; border-color: #d35400 !important; }
+  .badge-medium, [class*="Medium"] { color: #7d6608 !important; border-color: #b7950b !important; }
+  .badge-low, [class*="Low"] { color: #1e8449 !important; border-color: #1e8449 !important; }
+
+  /* ID pills */
+  .id-pill, .ctrl-pill, [class*="id-pill"] {
+    color: #333 !important;
+    border: 1px solid #999 !important;
+    font-weight: 600 !important;
+    background: #f5f5f5 !important;
+  }
+
+  /* ── Score colors in risk tool ───────────────────────────────────── */
+  .score-cell, [id*="score-"] {
+    font-weight: 700 !important;
+  }
+
+  /* ── Input fields — show values as plain text ────────────────────── */
+  input[type="text"], input[type="date"], input[type="number"],
+  textarea, .fi, .tinput, .tnote {
+    border: none !important;
+    background: transparent !important;
+    color: #111 !important;
+    font-weight: 500 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    font-size: 9pt !important;
+  }
+
+  /* ── Grid layouts — keep for cards ───────────────────────────────── */
+  .section-card, .ctrl-card, .quant-card, .q-card, .ig-card,
+  [class*="card"] {
+    border: 1px solid #ccc !important;
+    border-radius: 4px !important;
+    padding: 8px !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* ── Milestones list ─────────────────────────────────────────────── */
+  .miles-list, ul, ol {
+    padding-left: 16px !important;
+    margin: 0 !important;
+  }
+  .miles-list li, li {
+    color: #333 !important;
+    font-size: 9pt !important;
+    line-height: 1.6 !important;
+  }
+  .miles-list li::before {
+    color: #666 !important;
+  }
+
+  /* ── Overdue dates ───────────────────────────────────────────────── */
+  .overdue {
+    color: #c0392b !important;
+    font-weight: 700 !important;
+  }
+
+  /* ── Matrix / Chart — keep visible ───────────────────────────────── */
+  .matrix-grid, [class*="matrix"], canvas {
+    page-break-inside: avoid !important;
+  }
+
+  /* ── Sections with colored left borders ──────────────────────────── */
+  [style*="border-left"] {
+    border-left-color: #333 !important;
+  }
+
+  /* ── Links ───────────────────────────────────────────────────────── */
+  a { color: #111 !important; text-decoration: underline !important; }
+
+  /* ── Page margins and breaks ─────────────────────────────────────── */
+  @page {
+    margin: 0.75in;
+    size: letter;
+  }
+
+  /* ── Print header/footer via content ─────────────────────────────── */
+  .wrap::before, .main::before, body > div:first-of-type::before {
+    content: none !important;
+  }
+
+  /* ── Expanded content — show all collapsed/hidden sections ───────── */
+  [style*="display:none"], [style*="display: none"],
+  .collapsed, .hidden {
+    /* Don't force-show everything — only tool-specific content */
+  }
+  .ctrl-body, [class*="body"][class*="expanded"] {
+    display: block !important;
+  }
+
+  /* ── Muted text — make readable ──────────────────────────────────── */
+  .mut, [class*="muted"], [style*="color:var(--mut)"],
+  [style*="color: var(--mut)"], [style*="color:#94a3b8"],
+  [style*="color: #94a3b8"], [style*="color:rgba(255,255,255"] {
+    color: #555 !important;
+  }
+
+  /* ── Checkmarks and status indicators ────────────────────────────── */
+  .check-done, .task-done, [class*="complete"] {
+    color: #1e8449 !important;
+  }
+
+  /* ── Empty state messages ────────────────────────────────────────── */
+  .empty, .empty-row, [class*="empty"] {
+    color: #999 !important;
+    font-style: italic !important;
+  }
+}
+
+</style>
+<div class="layout">
+
+<!-- ── SIDEBAR ── -->
+<div class="side">
+  <div class="side-top">
+    <div class="side-tag">GRC Elite Labs · CMMC 2.0</div>
+    <div class="side-title">Level 2 Self-Assessment</div>
+    <div class="side-sub">110 Practices · 14 Domains · NIST 800-171</div>
+  </div>
+
+  <div class="sprs-wrap">
+    <div class="sprs-label">SPRS Score</div>
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="50"/>
+        <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+      </svg>
+      <div class="ring-text">
+        <div class="ring-score" id="sprsScore">110</div>
+        <div class="ring-max">/ 110</div>
+      </div>
+    </div>
+    <div class="sprs-grid">
+      <div class="sprs-stat"><div class="sprs-val" id="sMet" style="color:var(--grn)">0</div><div class="sprs-lbl">Met</div></div>
+      <div class="sprs-stat"><div class="sprs-val" id="sNot" style="color:var(--red)">0</div><div class="sprs-lbl">Not Met</div></div>
+      <div class="sprs-stat"><div class="sprs-val" id="sPart" style="color:var(--yel)">0</div><div class="sprs-lbl">Partial</div></div>
+      <div class="sprs-stat"><div class="sprs-val" id="sPoam" style="color:var(--org)">0</div><div class="sprs-lbl">POA&M</div></div>
+    </div>
+  </div>
+
+  <div class="dom-list" id="domList"></div>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="main">
+  <header>
+    <div class="htag">GRC Elite Labs · CMMC Level 2 · NIST SP 800-171</div>
+    <h1>CMMC L2 Self-Assessment</h1>
+    <p class="hsub">All 110 NIST SP 800-171 practices across 14 domains — assess, score, flag POA&amp;Ms, and calculate your SPRS score</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="f"><label>Organization</label><input id="orgName" placeholder="e.g. Apex Defense Group" style="min-width:200px"></div>
+    <div class="f"><label>Assessor / Analyst</label><input id="assessor" placeholder="GRC Analyst" style="min-width:150px"></div>
+    <div class="f"><label>Assessment Date</label><input id="aDate" type="date"></div>
+    <div class="f"><label>Filter</label>
+      <select id="filterSt" onchange="renderDomain()">
+        <option value="">All Practices</option>
+        <option value="MET">Met</option>
+        <option value="NOT_MET">Not Met</option>
+        <option value="PARTIAL">Partial</option>
+        <option value="POAM">POA&M</option>
+        <option value="NA">N/A</option>
+        <option value="">Unassessed</option>
+      </select>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:.6rem;align-items:flex-end">
+      <button class="btn btn-b" onclick="exportCSV()">⬇ CSV</button>
+      <button class="btn btn-g" onclick="exportReport()">📄 Report</button>
+      <button class="btn btn-o" onclick="window.print()">🖨 Print</button>
+    <button class="btn btn-g" onclick="grcSave()" style="color:#0a0e1a;background:rgba(127,255,110,.85);font-weight:700">💾 Save</button>
+    <button class="btn" onclick="grcClearAll()" style="border-color:#ff4d6d;color:#ff4d6d">🗑 Clear All</button>
+    </div>
+  </div>
+
+  <div class="alert" id="alertBanner">
+    <span style="font-size:1.2rem">⚠️</span>
+    <span id="alertMsg"></span>
+  </div>
+
+  <div id="domHeader"></div>
+  <div id="pracList"></div>
+</div>
+</div>
+
+<script>
+  // ── XSS Protection ────────────────────────────────────────────────────
+  function escapeHtml(s) {
+    if (s === null || s === undefined) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+const DOMAINS = [
+ {
+ code:'AC', name:'Access Control', practices:[
+ {id:'3.1.1', name:'Limit system access to authorized users, processes, and devices', pts:1, desc:'Authorized users include employees, contractors, guests, and others with a legitimate need to access the system. This practice limits access to those explicitly authorized, preventing unauthorized individuals from accessing the system.'},
+ {id:'3.1.2', name:'Limit system access to the types of transactions and functions authorized users are permitted to execute', pts:1, desc:'Having authorized access to a system does not mean that access to everything on the system is permitted. Limiting access by transaction type or function enforces least privilege.'},
+ {id:'3.1.3', name:'Control the flow of CUI in accordance with approved authorizations', pts:3, desc:'Information flow control regulates where information can travel within a system and between systems. The flow control restrictions include keeping export-controlled information from unauthorized users.'},
+ {id:'3.1.4', name:'Separate the duties of individuals to reduce risk of malevolent activity', pts:3, desc:'Separation of duties reduces the risk that a single individual can subvert a critical process and ensures no single person can perform all security-relevant operations alone.'},
+ {id:'3.1.5', name:'Employ the principle of least privilege, including for specific security functions and privileged accounts', pts:3, desc:'Privileged accounts — including superuser and administrator accounts — must be subject to least privilege principles. Limit privileged access to users who need it to perform their jobs.'},
+ {id:'3.1.6', name:'Use non-privileged accounts or roles when accessing non-security functions', pts:1, desc:'This requires that users only use privileged accounts when actually performing privileged functions. Using administrative accounts for routine tasks increases risk unnecessarily.'},
+ {id:'3.1.7', name:'Prevent non-privileged users from executing privileged functions and capture the execution in audit logs', pts:3, desc:'Privileged functions include establishing system accounts, performing system integrity checks, administering cryptographic key management activities, and patching security flaws.'},
+ {id:'3.1.8', name:'Limit unsuccessful logon attempts', pts:1, desc:'A limit on the number of failed logon attempts during a time period reduces the risk of password guessing attacks. Lock accounts after defined failed attempts.'},
+ {id:'3.1.9', name:'Provide privacy and security notices consistent with CUI rules', pts:1, desc:'System use notifications can be implemented as warning banners displayed when logging on. Banners should include language related to CUI handling requirements.'},
+ {id:'3.1.10', name:'Use session lock with pattern-hiding displays after a period of inactivity', pts:1, desc:'Session locks prevent others from viewing information a user was working on after a period of inactivity. Pattern-hiding means the display is blank or shows a non-information image.'},
+ {id:'3.1.11', name:'Terminate sessions after a defined condition', pts:1, desc:'This requirement addresses the termination of user-initiated logical sessions in contrast to session locks. Session termination may require reauthentication upon reestablishment.'},
+ {id:'3.1.12', name:'Monitor and control remote access sessions', pts:3, desc:'Remote access is access to organizational systems by users (or processes acting on behalf of users) communicating through external networks. Monitoring remote access sessions allows detection of anomalous activity.'},
+ {id:'3.1.13', name:'Employ cryptographic mechanisms to protect the confidentiality of remote access sessions', pts:3, desc:'Cryptographic standards include FIPS-validated mechanisms such as TLS when used to protect the confidentiality of remote access sessions.'},
+ {id:'3.1.14', name:'Route remote access via managed access control points', pts:3, desc:'Routing remote access through managed network access control points such as VPN concentrators reduces the attack surface and provides centralized monitoring.'},
+ {id:'3.1.15', name:'Authorize remote execution of privileged commands and access to security-relevant info via remote access only for documented operational needs', pts:3, desc:'A privileged command is a human-initiated command executed on a system involving the control, monitoring, or administration of the system, and activity involving the access to sensitive data.'},
+ {id:'3.1.16', name:'Authorize wireless access prior to allowing connections', pts:1, desc:'Organizations establish usage restrictions and implementation guidance for wireless technologies, including authentication, authorization, monitoring, and control of wireless connections.'},
+ {id:'3.1.17', name:'Protect wireless access using authentication and encryption', pts:3, desc:'Wireless network connections must be protected through authentication of users and/or devices and encryption of data transmitted over wireless networks.'},
+ {id:'3.1.18', name:'Control connection of mobile devices', pts:1, desc:'This requirement applies to mobile devices with information storage capability. Connection controls include configuration management of mobile devices.'},
+ {id:'3.1.19', name:'Encrypt CUI on mobile devices and mobile computing platforms', pts:3, desc:'Organizations may define the types of mobile devices or mobile computing platforms that are permitted to process, store, or transmit CUI.'},
+ {id:'3.1.20', name:'Verify and control/limit connections to external systems', pts:3, desc:'External systems include systems operated by other entities within the federal government, contractors, or the private sector. Limit connections to CUI systems.'},
+ {id:'3.1.21', name:'Limit use of portable storage devices on external systems', pts:3, desc:'Portable storage devices include thumb drives, USB drives, and external HDDs. Limiting use reduces risk of data exfiltration and malware introduction.'},
+ {id:'3.1.22', name:'Control CUI posted or processed on publicly accessible systems', pts:3, desc:'Organizations control the posting of CUI on publicly accessible systems. This includes ensuring that non-CUI information that was co-mingled with CUI has been reviewed.'},
+ ]
+ },
+ {
+ code:'AT', name:'Awareness & Training', practices:[
+ {id:'3.2.1', name:'Ensure personnel are aware of security risks associated with their activities and policies/procedures', pts:1, desc:'Organizational awareness training includes basic training on recognizing social engineering, phishing, insider threats, and how to properly handle CUI.'},
+ {id:'3.2.2', name:'Ensure personnel are trained to carry out their assigned security responsibilities', pts:1, desc:'Role-based training addresses the security responsibilities specific to the individual\'s role, including information system owners, security personnel, and general users.'},
+ {id:'3.2.3', name:'Provide security awareness training on recognizing and reporting potential insider threats', pts:3, desc:'Insider threat training includes awareness of potential indicators of an insider threat such as unusually large data downloads, interest in matters outside the individual\'s assigned duties, and disgruntlement.'},
+ ]
+ },
+ {
+ code:'AU', name:'Audit & Accountability', practices:[
+ {id:'3.3.1', name:'Create and retain system audit logs to enable monitoring, analysis, investigation, and reporting', pts:1, desc:'Audit logs include user account management activities, authentication events, access to CUI, changes to security configurations, and system administration activities.'},
+ {id:'3.3.2', name:'Ensure actions of individual users can be uniquely traced to those users', pts:1, desc:'This requirement ensures that audit records generated by the system are associated with the individual user who performed the action, not just a shared account.'},
+ {id:'3.3.3', name:'Review and update logged events', pts:3, desc:'Review logged events to determine which events need to be logged based on the specific purpose of the system and the CUI it processes.'},
+ {id:'3.3.4', name:'Alert in the event of an audit log process failure', pts:3, desc:'When audit log processes fail due to software errors, hardware failures, or storage capacity issues, the organization is alerted so remediation can occur before significant audit data is lost.'},
+ {id:'3.3.5', name:'Correlate audit record review, analysis, and reporting processes', pts:3, desc:'Audit record correlation can be achieved through SIEM tools. Correlating information from multiple sources provides context to detect anomalous behavior.'},
+ {id:'3.3.6', name:'Provide audit record reduction and report generation to support analysis', pts:3, desc:'Audit reduction and report generation tools support the review and analysis of audit records including after-the-fact investigations of security incidents.'},
+ {id:'3.3.7', name:'Provide system capability that compares and synchronizes internal clocks with authoritative time sources', pts:1, desc:'Time stamps generated by the system should include date and time. Synchronizing to an authoritative time source ensures accurate forensic analysis.'},
+ {id:'3.3.8', name:'Protect audit information and tools from unauthorized access, modification, and deletion', pts:1, desc:'Audit information includes all information needed to reconstruct events. Protecting audit logs from tampering is critical to forensic investigations.'},
+ {id:'3.3.9', name:'Limit management of audit logs to a subset of privileged users', pts:1, desc:'Individuals who manage audit logs must be distinct from the population of users whose activities are being audited, to prevent conflict of interest.'},
+ ]
+ },
+ {
+ code:'CM', name:'Configuration Management', practices:[
+ {id:'3.4.1', name:'Establish and maintain baseline configurations and inventories of organizational systems', pts:1, desc:'Baseline configurations reflect the current, documented, and approved hardware and software configuration of the system. Include all components with relevant security attributes.'},
+ {id:'3.4.2', name:'Establish and enforce security configuration settings for technology products', pts:1, desc:'Security configuration settings are the set of parameters that can be changed in hardware, software, or firmware to affect the security posture of a system.'},
+ {id:'3.4.3', name:'Track, review, approve, and log changes to organizational systems', pts:3, desc:'Configuration change control involves tracking and reviewing changes to systems including hardware, software, firmware, documentation, testing, and security requirements.'},
+ {id:'3.4.4', name:'Analyze security impact of changes prior to implementation', pts:3, desc:'Analyze changes to understand the security impact before implementation. This includes testing changes in a non-production environment and reviewing for unintended effects.'},
+ {id:'3.4.5', name:'Define, document, approve, and enforce physical and logical access restrictions associated with changes', pts:3, desc:'Access restrictions for change controls includes physical access to computing equipment, software, and firmware components, and logical access through accounts.'},
+ {id:'3.4.6', name:'Employ the principle of least functionality by configuring systems with only essential capabilities', pts:3, desc:'Systems are configured to prohibit or restrict the use of functions, ports, protocols, software, and services that are not required to perform the primary mission.'},
+ {id:'3.4.7', name:'Restrict, disable, or prevent use of nonessential programs, functions, ports, protocols, and services', pts:3, desc:'This requirement applies to programs, functions, ports, protocols, and services installed on the system that are not actively used by the system mission.'},
+ {id:'3.4.8', name:'Apply deny-by-exception policy to prevent use of unauthorized software', pts:3, desc:'Application whitelisting maintains a list of authorized software and blocks all other software from executing. This is a strong control against malware.'},
+ {id:'3.4.9', name:'Control and monitor user-installed software', pts:3, desc:'Users sometimes install unauthorized software on systems that can introduce security vulnerabilities. Controlling user-installed software reduces exposure.'},
+ ]
+ },
+ {
+ code:'IA', name:'Identification & Authentication', practices:[
+ {id:'3.5.1', name:'Identify system users, processes, and devices', pts:1, desc:'Unique identification ensures that actions can be attributed to specific individuals. Devices also require unique identification for accountability.'},
+ {id:'3.5.2', name:'Authenticate the identities of users, processes, and devices as a prerequisite for allowing access', pts:1, desc:'Authentication verifies the identity of a user, process, or device as a prerequisite to allowing access to the system.'},
+ {id:'3.5.3', name:'Use multifactor authentication for local and network access to privileged and non-privileged accounts', pts:5, desc:'MFA requires two or more factors to authenticate. Factors include something you know, something you have, and something you are. This is one of the highest-weighted practices.'},
+ {id:'3.5.4', name:'Employ replay-resistant authentication mechanisms', pts:3, desc:'Authentication processes resistant to replay attacks use nonces, challenges, or time stamps to ensure that recorded authentication data cannot be reused.'},
+ {id:'3.5.5', name:'Employ identifier management to prevent reuse of identifiers for a defined period', pts:1, desc:'Identifier management includes procedures to disable inactive identifiers after a defined period and prevent reuse of identifiers for a specified time.'},
+ {id:'3.5.6', name:'Disable identifiers after a defined inactivity period', pts:1, desc:'Inactivity periods vary by account type. Disable accounts not used for the defined inactivity period to reduce risk of unauthorized access through dormant accounts.'},
+ {id:'3.5.7', name:'Enforce minimum password complexity and change requirements', pts:1, desc:'Password complexity requirements include minimum length, required characters (uppercase, lowercase, number, special), and prohibition of previously used passwords.'},
+ {id:'3.5.8', name:'Prohibit password reuse for a specified number of generations', pts:1, desc:'Preventing password reuse ensures that users select substantially different passwords when required to change them, reducing risk of credential cycling attacks.'},
+ {id:'3.5.9', name:'Allow temporary password use with immediate change requirement', pts:1, desc:'Temporary passwords are used in various situations: new accounts, forgotten password resets, and system lockouts. Requiring immediate change ensures security.'},
+ {id:'3.5.10', name:'Store and transmit only cryptographically protected passwords', pts:1, desc:'Passwords must be protected using approved cryptographic mechanisms (e.g., salted hashing with SHA-256 or better) when stored and transmitted.'},
+ {id:'3.5.11', name:'Obscure feedback of authentication information', pts:1, desc:'The feedback from authentication systems does not provide information that would allow an unauthorized user to authenticate. Password masking is a common implementation.'},
+ ]
+ },
+ {
+ code:'IR', name:'Incident Response', practices:[
+ {id:'3.6.1', name:'Establish an operational incident-handling capability that includes preparation, detection, analysis, containment, recovery, and user response activities', pts:1, desc:'An incident response plan is documented and provides guidance to all affected parties. The plan includes definitions of incidents, roles and responsibilities, and reporting procedures.'},
+ {id:'3.6.2', name:'Track, document, and report incidents to designated authorities', pts:1, desc:'Incident tracking includes documenting all incidents from initial detection through resolution. Reporting to DCSA and US-CERT is required for CUI incidents.'},
+ {id:'3.6.3', name:'Test the organizational incident response capability', pts:3, desc:'Testing the incident response capability through tabletop exercises, simulations, or drills validates the effectiveness of the plan and prepares personnel to respond.'},
+ ]
+ },
+ {
+ code:'MA', name:'Maintenance', practices:[
+ {id:'3.7.1', name:'Perform maintenance on organizational systems', pts:1, desc:'Maintenance includes updating firmware, replacing hardware components, installing patches, and any other activity that modifies the system. Must be tracked and documented.'},
+ {id:'3.7.2', name:'Provide controls on the tools, techniques, mechanisms, and personnel for system maintenance', pts:1, desc:'Maintenance tools may be used to circumvent system controls. Controls include requiring approval for maintenance tools, inspecting tools, and maintaining records of maintenance activities.'},
+ {id:'3.7.3', name:'Ensure equipment removed for off-site maintenance is sanitized', pts:1, desc:'Equipment containing CUI removed for off-site maintenance must be sanitized or the CUI removed before it leaves the facility.'},
+ {id:'3.7.4', name:'Check media containing diagnostic programs for malicious code', pts:1, desc:'Diagnostic programs must be checked for malicious code before use on systems containing CUI. This prevents introduction of malware through maintenance activities.'},
+ {id:'3.7.5', name:'Require MFA to establish nonlocal maintenance sessions and terminate when finished', pts:3, desc:'Nonlocal maintenance and diagnostics must be conducted using MFA. When the maintenance session is complete, the session must be terminated.'},
+ {id:'3.7.6', name:'Supervise maintenance activities of personnel without required access authorization', pts:1, desc:'Maintenance personnel who do not have required security clearances or authorizations for CUI must be supervised when performing maintenance on systems that process CUI.'},
+ ]
+ },
+ {
+ code:'MP', name:'Media Protection', practices:[
+ {id:'3.8.1', name:'Protect system media containing CUI, both paper and digital', pts:1, desc:'System media includes digital media (disks, tapes, USB drives, CDs) and non-digital media (paper documents). Physical protection includes storage in locked areas.'},
+ {id:'3.8.2', name:'Limit access to CUI on system media to authorized users', pts:1, desc:'Access to system media containing CUI is limited to authorized individuals. This may be accomplished through physical access controls and logging of media access.'},
+ {id:'3.8.3', name:'Sanitize or destroy system media before disposal or reuse', pts:1, desc:'Media sanitization prevents unauthorized individuals from gaining access to data through disposal or reuse. Methods include clearing, purging, cryptographic erase, and physical destruction.'},
+ {id:'3.8.4', name:'Mark media with necessary CUI markings and distribution limitations', pts:1, desc:'Marking of media enables individuals to implement appropriate safeguards when handling the media and supports consistent application of CUI rules.'},
+ {id:'3.8.5', name:'Control access to media containing CUI and maintain accountability during transport', pts:1, desc:'Access controls for transporting media include using tamper-evident packaging, escorted movement, and maintaining chain of custody documentation.'},
+ {id:'3.8.6', name:'Implement cryptographic mechanisms unless otherwise protected for CUI on digital media during transport', pts:3, desc:'Cryptographic mechanisms protect CUI on portable digital media from disclosure or modification during transport outside of controlled areas.'},
+ {id:'3.8.7', name:'Control the use of removable media on system components', pts:1, desc:'Organizations determine what types of removable media can be used, the format of media, and the level of security required. Technical controls can enforce media use restrictions.'},
+ {id:'3.8.9', name:'Protect the confidentiality of backup CUI at storage locations', pts:1, desc:'Backup information must receive the same level of protection as the original CUI. This includes encryption, access controls, and physical security of backup media.'},
+ ]
+ },
+ {
+ code:'PE', name:'Personnel Security', practices:[
+ {id:'3.9.1', name:'Screen individuals prior to authorizing access to organizational systems', pts:1, desc:'Screening is commensurate with the risk and magnitude of harm that could result from the unauthorized access, use, or disclosure of CUI.'},
+ {id:'3.9.2', name:'Ensure CUI is protected during and after personnel actions such as terminations and transfers', pts:1, desc:'Termination and transfer procedures include disabling system access immediately upon termination, conducting exit interviews, and recovering company-owned equipment.'},
+ ]
+ },
+ {
+ code:'PS', name:'Physical Protection', practices:[
+ {id:'3.10.1', name:'Limit physical access to organizational systems to authorized individuals', pts:1, desc:'Physical access controls include guards, locks, card readers, PINs, and other mechanisms that restrict access to facilities, equipment, and computing resources containing CUI.'},
+ {id:'3.10.2', name:'Protect and monitor the physical facility and support infrastructure', pts:1, desc:'Physical monitoring of CUI facilities includes surveillance cameras, security guards, intrusion detection systems, and visitor management systems.'},
+ {id:'3.10.3', name:'Escort visitors and monitor visitor activity', pts:1, desc:'Visitors to areas where CUI is processed must be escorted. Visitor logs must be maintained including the date, time, purpose of visit, and the escort.'},
+ {id:'3.10.4', name:'Maintain audit logs of physical access', pts:1, desc:'Physical access audit logs include the dates and times of access, identification of individuals, and the reason for access. Logs support forensic analysis after incidents.'},
+ {id:'3.10.5', name:'Control and manage physical access devices', pts:1, desc:'Physical access devices include keys, combinations, and electronic access cards. Inventory, audit, and reissue physical access devices when lost or compromised.'},
+ {id:'3.10.6', name:'Enforce safeguarding measures for CUI at alternate work sites', pts:3, desc:'Alternate work sites include home offices and telework locations. Employees working from alternate sites must implement the same safeguarding measures as at primary facilities.'},
+ ]
+ },
+ {
+ code:'RA', name:'Risk Assessment', practices:[
+ {id:'3.11.1', name:'Periodically assess the risk to operations, assets, and individuals from processing, storage, and transmission of CUI', pts:1, desc:'Risk assessments identify threats and vulnerabilities to the system, the likelihood and impact of exploitation, and the effectiveness of current controls.'},
+ {id:'3.11.2', name:'Scan for vulnerabilities and remediate at a defined frequency', pts:3, desc:'Vulnerability scanning identifies potential vulnerabilities. Remediation must occur based on risk, with critical vulnerabilities addressed most quickly.'},
+ {id:'3.11.3', name:'Remediate vulnerabilities in accordance with risk assessments', pts:3, desc:'Vulnerabilities are remediated in priority order based on risk. High-risk vulnerabilities should be patched within defined timeframes. Document all remediation activities.'},
+ ]
+ },
+ {
+ code:'CA', name:'Security Assessment', practices:[
+ {id:'3.12.1', name:'Periodically assess the security controls to determine if effective', pts:1, desc:'Periodic security control assessments include testing the effectiveness of implemented controls, interviewing personnel, and reviewing documentation.'},
+ {id:'3.12.2', name:'Develop and implement plans of action to correct deficiencies', pts:1, desc:'POA&Ms address identified deficiencies in the security posture. Plans include specific milestones, responsible parties, and scheduled completion dates.'},
+ {id:'3.12.3', name:'Monitor security controls on an ongoing basis', pts:1, desc:'Continuous monitoring includes monitoring the security of the system and its components to ensure controls remain effective and operational.'},
+ {id:'3.12.4', name:'Develop, document, and periodically update system security plans', pts:1, desc:'The System Security Plan documents the system boundary, environment of operation, and how the security requirements are met or planned to be met.'},
+ ]
+ },
+ {
+ code:'SC', name:'System & Communications Protection', practices:[
+ {id:'3.13.1', name:'Monitor, control, and protect communications at external boundaries and key internal boundaries', pts:1, desc:'Boundary protection includes managed interfaces, demilitarized zones, and network access control. Monitor and filter traffic at all system boundaries.'},
+ {id:'3.13.2', name:'Employ architectural designs, software development techniques, and systems engineering principles promoting security', pts:3, desc:'Architecting security into the system from the beginning is more effective than retrofitting security. This includes secure by default configurations and defense in depth.'},
+ {id:'3.13.3', name:'Separate user functionality from system management functionality', pts:1, desc:'Separating user interfaces from management interfaces reduces the risk that a compromise of a user account can be escalated to system administrator access.'},
+ {id:'3.13.4', name:'Prevent unauthorized and unintended information transfer', pts:3, desc:'Shared system resources must prevent unauthorized and unintended information transfer. This includes memory, registers, and other resources accessible by multiple users.'},
+ {id:'3.13.5', name:'Implement subnetworks for publicly accessible system components', pts:1, desc:'Using demilitarized zones (DMZ) to segregate publicly accessible components from internal components protects the internal network from external threats.'},
+ {id:'3.13.6', name:'Deny network communications traffic by exception (deny all, permit by exception)', pts:3, desc:'Default-deny network policy requires explicit authorization for all network connections. This minimizes attack surface by blocking unauthorized communications.'},
+ {id:'3.13.7', name:'Prevent remote devices from simultaneously connecting to non-remote systems and other resources', pts:1, desc:'Split tunneling on VPN connections can allow a remote device to access both the organization\'s network and the internet simultaneously, creating an indirect path into the network.'},
+ {id:'3.13.8', name:'Implement cryptographic mechanisms for CUI transmission unless otherwise protected', pts:3, desc:'Cryptographic mechanisms such as TLS protect CUI in transit from eavesdropping and modification. Use FIPS-validated algorithms.'},
+ {id:'3.13.9', name:'Terminate network connections after a defined period of inactivity', pts:1, desc:'Terminating idle network connections reduces exposure to unauthorized network access. Define inactivity periods based on risk.'},
+ {id:'3.13.10', name:'Establish and manage cryptographic keys for required cryptography employed in organizational systems', pts:1, desc:'Cryptographic key management includes key generation, distribution, storage, access, retirement, and revocation. Poor key management undermines cryptographic protections.'},
+ {id:'3.13.11', name:'Employ FIPS-validated cryptography when used to protect CUI', pts:3, desc:'FIPS 140-2 or 140-3 validated cryptographic modules must be used when protecting CUI. This ensures cryptographic algorithms are properly implemented.'},
+ {id:'3.13.12', name:'Prohibit remote activation of collaborative computing devices', pts:1, desc:'Collaborative computing devices include video conferencing systems, webcams, and microphones. Prevent remote activation to avoid unauthorized surveillance.'},
+ {id:'3.13.13', name:'Control and monitor the use of mobile code', pts:3, desc:'Mobile code includes scripts, macros, and downloaded programs that execute on the local system. Control mobile code to prevent execution of malicious code.'},
+ {id:'3.13.14', name:'Control and monitor the use of VoIP technologies', pts:1, desc:'VoIP can be exploited for unauthorized network access. Implement appropriate controls for VoIP traffic, including encryption and access controls.'},
+ {id:'3.13.15', name:'Protect the authenticity of communications sessions', pts:3, desc:'Session authenticity protection prevents man-in-the-middle attacks, session hijacking, and insertion attacks. Use TLS with certificate-based authentication.'},
+ {id:'3.13.16', name:'Protect CUI at rest', pts:1, desc:'Protecting CUI at rest includes encrypting stored data, enforcing access controls on storage, and protecting backup media.'},
+ ]
+ },
+ {
+ code:'SI', name:'System & Information Integrity', practices:[
+ {id:'3.14.1', name:'Identify, report, and correct system flaws in a timely manner', pts:1, desc:'Flaw remediation includes identifying, reporting, and correcting information system flaws. Track vulnerabilities and patches, and apply patches in a timely manner based on risk.'},
+ {id:'3.14.2', name:'Provide protection from malicious code at appropriate locations', pts:1, desc:'Protection from malicious code includes antivirus, anti-malware, and behavior-based detection solutions deployed at gateways, servers, and workstations.'},
+ {id:'3.14.3', name:'Monitor system security alerts and advisories and take action in response', pts:1, desc:'Subscribe to security alert services (e.g., US-CERT, vendor security advisories) and take appropriate action when alerts are received.'},
+ {id:'3.14.4', name:'Update malicious code protection mechanisms when new releases are available', pts:1, desc:'Malicious code protection mechanisms must be kept current with the latest signature updates and product releases to protect against new threats.'},
+ {id:'3.14.5', name:'Perform periodic scans and real-time scans of files from external sources', pts:1, desc:'Periodic scans should cover all files on the system. Real-time scanning should check files as they are written, opened, or executed, including files from email and downloads.'},
+ {id:'3.14.6', name:'Monitor systems to detect attacks and indicators of potential attacks', pts:3, desc:'System monitoring includes monitoring inbound and outbound traffic, monitoring for unauthorized use of accounts, and alerting on indicators of compromise.'},
+ {id:'3.14.7', name:'Identify unauthorized use of organizational systems', pts:3, desc:'Identifying unauthorized use includes establishing baselines for normal system activity and detecting deviations from those baselines.'},
+ ]
+ },
+];
+
+const SCORE_MAP = {};
+DOMAINS.forEach(d => d.practices.forEach(p => { SCORE_MAP[p.id] = p.pts; }));
+
+let state = {};
+let activeDomain = 'AC';
+
+document.getElementById('aDate').value = new Date().toISOString().split('T')[0];
+
+function getState(id) {
+ if (!state[id]) state[id] = { status: '', evidence: '', notes: '', poam: '', attachments: [] };
+ return state[id];
+}
+
+function buildSidebar() {
+ const dl = document.getElementById('domList');
+ dl.innerHTML = DOMAINS.map(d => {
+ const met = d.practices.filter(p => state[p.id]?.status === 'MET').length;
+ const pct = Math.round((met / d.practices.length) * 100);
+ return `<button class="dom-btn dom-color-${d.code} ${activeDomain === d.code ? 'active' : ''}" onclick="switchDomain('${d.code}')">
+ <span class="dom-code">${d.code}</span>
+ <span class="dom-name">${d.name}</span>
+ <div class="dom-prog">
+ <span class="dom-count">${met}/${d.practices.length}</span>
+ <div class="dom-bar"><div class="dom-bar-fill" style="width:${pct}%;${pctGradient(pct)}"></div></div>
+ </div>
+ </button>`;
+ }).join('');
+}
+
+function switchDomain(code) {
+ activeDomain = code;
+ buildSidebar();
+ renderDomain();
+}
+
+const DOMAIN_COLORS_JS = {"AC": "#29DBF6", "AT": "#A78BFA", "AU": "#34D399", "CM": "#F59E0B", "IA": "#60A5FA", "IR": "#F87171", "MA": "#FB923C", "MP": "#E879F9", "PE": "#4ADE80", "PS": "#FACC15", "RA": "#F472B6", "CA": "#38BDF8", "SC": "#818CF8", "SI": "#2DD4BF"};
+
+function renderDomain() {
+ const dom = DOMAINS.find(d => d.code === activeDomain);
+ if (!dom) return;
+ const filterSt = document.getElementById('filterSt').value;
+
+ const met = dom.practices.filter(p => state[p.id]?.status === 'MET').length;
+ const pct = Math.round((met / dom.practices.length) * 100);
+ document.getElementById('domHeader').innerHTML = `
+ <div class="dom-header">
+ <div class="dom-header-top">
+ <span class="dom-badge dom-badge-${dom.code}">${dom.code}</span>
+ <div>
+ <div class="dom-htitle">${dom.name}</div>
+ <div class="dom-hprac">${dom.practices.length} practices · ${met} met · ${dom.practices.length - met} remaining</div>
+ </div>
+ </div>
+ <div class="dom-prog-row">
+ <div class="dom-prog-bar"><div class="dom-prog-fill dom-prog-fill-${dom.code}" style="width:${pct}%;${pctGradient(pct)}"></div></div>
+ <span class="dom-prog-pct" style="color:${pctColor(pct).color};text-shadow:${pctColor(pct).shadow}">${pct}%</span>
+ </div>
+ </div>`;
+
+ const pracs = filterSt
+ ? dom.practices.filter(p => (filterSt === '' ? !state[p.id]?.status : state[p.id]?.status === filterSt))
+ : dom.practices;
+
+ document.getElementById('pracList').innerHTML = pracs.map(p => {
+ const ps = getState(p.id);
+ const sc = statusClass(ps.status);
+ const badge = ps.status ? `<span class="badge ${sc}">${statusLabel(ps.status)}</span>` : `<span style="font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--mut)">Not Assessed</span>`;
+ const cardCls = {MET:'met',NOT_MET:'not-met',PARTIAL:'partial',POAM:'poam',NA:'na'}[ps.status]||'';
+ const ptLabel = p.pts > 1 ? `<span style="font-family:'IBM Plex Mono',monospace;font-size:.63rem;color:var(--yel)">${p.pts} pts weight</span>` : '';
+ return `<div class="prac-card ${cardCls}" id="pc-${p.id.replace(/\./g,'_')}">
+ <div class="prac-head" onclick="togglePrac('${p.id.replace(/\./g,'_')}')">
+ <span class="prac-id" style="color:${DOMAIN_COLORS_JS[dom.code]}">${p.id}</span>
+ <span class="prac-name">${p.name}</span>
+ <div style="display:flex;align-items:center;gap:.5rem;flex-shrink:0">${ptLabel}${badge}</div>
+ <span class="chevron">▶</span>
+ </div>
+ <div class="prac-body">
+ <div class="prac-desc">
+   <div class="prac-desc-header">
+     <span class="prac-desc-label">📋 Control Guidance</span>
+     <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
+       <a class="nist-ref" href="https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final" target="_blank" rel="noopener">
+         <span class="nist-ref-icon">📄</span> NIST 800-171r2 · ${p.id}
+       </a>
+       <a class="nist-ref" href="https://dodcio.defense.gov/CMMC/Model/" target="_blank" rel="noopener" style="color:#A78BFA;background:rgba(167,139,250,0.08);border-color:rgba(167,139,250,0.25)">
+         <span class="nist-ref-icon">🛡️</span> CMMC Model
+       </a>
+     </div>
+   </div>
+   <div class="prac-desc-body">${p.desc}</div>
+ </div>
+ <div class="assess-grid">
+ <div><div class="fl">Assessment Status</div>
+ ${buildStatusPicker(p.id, ps.status)}
+ </div>
+ <div><div class="fl">Evidence Artifact</div>
+ <input class="fi" placeholder="e.g. MFA policy doc, Okta config screenshot" value="${escapeHtml(ps.evidence||'')}" onchange="saveState('${p.id}','evidence',this.value)">
+ </div>
+ </div>
+ <div class="full"><div class="fl">Implementation Notes</div>
+ <textarea class="fi ta" placeholder="Describe how this practice is implemented, or document the gap..." onchange="saveState('${p.id}','notes',this.value)">${escapeHtml(ps.notes||'')}</textarea>
+ </div>
+ <div class="full attach-section">
+   <div class="attach-label">📎 Evidence Files <span class="attach-count" id="ac-${p.id.replace(/\./g,'_')}"></span></div>
+   <div class="attach-drop"
+     ondragover="event.preventDefault();this.classList.add('drag-over')"
+     ondragleave="this.classList.remove('drag-over')"
+     ondrop="handleDrop(event,'${p.id}')">
+     <input type="file" multiple
+       onchange="addAttachment('${p.id}',this.files)"
+       style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%">
+     <div style="font-size:1.5rem;margin-bottom:.3rem">📂</div>
+     <div class="attach-drop-text"><strong>Click to upload</strong> or drag &amp; drop<br>PDF · PNG · JPG · Screenshots · Docs</div>
+   </div>
+   <div class="attach-grid" id="ag-${p.id.replace(/\./g,'_')}"></div>
+ </div>
+ ${ps.status === 'POAM' || ps.status === 'NOT_MET' ? `
+ <div class="full"><div class="fl">POA&M / Remediation Plan</div>
+ <textarea class="fi ta" placeholder="1) Step one by date&#10;2) Step two&#10;3) Completion target" onchange="saveState('${p.id}','poam',this.value)">${escapeHtml(ps.poam||'')}</textarea>
+ <div class="poam-flag">📋 This practice will be flagged in the POA&M export</div>
+ </div>` : ''}
+ </div>
+ </div>`;
+ }).join('') || '<div style="text-align:center;padding:2rem;color:var(--mut)">No practices match the current filter.</div>';
+
+ updateSPRS();
+ // Repopulate attachment thumbnails after DOM rebuild
+ pracs.forEach(p => renderAttachments(p.id));
+}
+
+
+function renderAttachments(id) {
+  const ps = getState(id);
+  const safeId = id.replace(/\./g,'_');
+  const grid = document.getElementById('ag-' + safeId);
+  if (!grid) return;
+  if (!ps.attachments || !ps.attachments.length) {
+    grid.innerHTML = '';
+    return;
+  }
+  grid.innerHTML = ps.attachments.map((a, i) => {
+    if (a.type && a.type.startsWith('image/')) {
+      return `<div class="attach-thumb" onclick="openLB('${id}',${i})">
+        <img src="${a.data}" alt="${a.name}">
+        <button class="attach-del" onclick="event.stopPropagation();removeAttach('${id}',${i})">✕</button>
+      </div>`;
+    }
+    return `<div class="attach-thumb attach-thumb-pdf" onclick="downloadAttach('${id}',${i})">
+      <span style="font-size:1.4rem">📄</span>
+      <div class="attach-thumb-name">${a.name}</div>
+      <button class="attach-del" onclick="event.stopPropagation();removeAttach('${id}',${i})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function addAttachment(id, files) {
+  const ps = getState(id);
+  if (!ps.attachments) ps.attachments = [];
+  Array.from(files).forEach(file => {
+    if (ps.attachments.length >= 10) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      ps.attachments.push({ name: file.name, type: file.type, data: e.target.result });
+      const safeId = id.replace(/\./g,'_');
+      const counter = document.getElementById('ac-' + safeId);
+      if (counter) counter.textContent = ps.attachments.length + ' file' + (ps.attachments.length !== 1 ? 's' : '');
+      renderAttachments(id);
+      buildSidebar();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function removeAttach(id, idx) {
+  const ps = getState(id);
+  if (ps.attachments) { ps.attachments.splice(idx, 1); renderAttachments(id); }
+  const safeId = id.replace(/\./g,'_');
+  const counter = document.getElementById('ac-' + safeId);
+  if (counter) counter.textContent = ps.attachments.length ? ps.attachments.length + ' file' + (ps.attachments.length !== 1 ? 's' : '') : '';
+}
+
+function downloadAttach(id, idx) {
+  const a = getState(id).attachments[idx];
+  if (!a) return;
+  const link = document.createElement('a');
+  link.href = a.data;
+  link.download = a.name;
+  link.click();
+}
+
+function openLB(id, idx) {
+  const a = getState(id).attachments[idx];
+  if (!a || !a.type.startsWith('image/')) return;
+  document.getElementById('attachLBImg').src = a.data;
+  document.getElementById('attachLB').classList.add('open');
+}
+
+function handleDrop(e, id) {
+  e.preventDefault();
+  const zone = e.currentTarget;
+  zone.classList.remove('drag-over');
+  addAttachment(id, e.dataTransfer.files);
+}
+
+function togglePrac(safeId) {
+ const card = document.getElementById('pc-' + safeId);
+ card.classList.toggle('open');
+}
+
+function saveState(id, field, value) {
+ // Capture which cards are currently open before re-render
+ const openIds = [...document.querySelectorAll('.prac-card.open')].map(el => el.id);
+ const ps = getState(id);
+ ps[field] = value;
+ renderDomain();
+ buildSidebar();
+ // Restore open state after DOM rebuild
+ openIds.forEach(eid => {
+   const el = document.getElementById(eid);
+   if (el) el.classList.add('open');
+ });
+}
+
+function statusClass(s) {
+ return {MET:'b-met',NOT_MET:'b-not',PARTIAL:'b-part',POAM:'b-poam',NA:'b-na'}[s]||'';
+}
+function statusLabel(s) {
+ return {MET:'Met',NOT_MET:'Not Met',PARTIAL:'Partial',POAM:'POA&M',NA:'N/A'}[s]||s;
+}
+
+function updateSPRS() {
+ const allP = DOMAINS.flatMap(d => d.practices);
+ let score = 110;
+ let met = 0, notMet = 0, partial = 0, poam = 0;
+
+ allP.forEach(p => {
+ const st = state[p.id]?.status;
+ const pts = SCORE_MAP[p.id] || 1;
+ if (st === 'MET') { met++; }
+ else if (st === 'NOT_MET') { score -= pts; notMet++; }
+ else if (st === 'PARTIAL') { score -= Math.ceil(pts / 2); partial++; }
+ else if (st === 'POAM') { score -= pts; poam++; }
+ });
+
+ score = Math.max(-203, score);
+ document.getElementById('sprsScore').textContent = score;
+ document.getElementById('sMet').textContent = met;
+ document.getElementById('sNot').textContent = notMet;
+ document.getElementById('sPart').textContent = partial;
+ document.getElementById('sPoam').textContent = poam;
+
+ const pct = Math.max(0, ((score + 203) / 313) * 100);
+ const color = score >= 70 ? '#7fff6e' : score >= 0 ? '#ffd166' : '#ff4d6d';
+ const circ = 314;
+ const offset = circ - (pct / 100) * circ;
+ const ring = document.getElementById('ringFill');
+ ring.style.strokeDashoffset = offset;
+ ring.style.stroke = color;
+ document.getElementById('sprsScore').style.color = color;
+
+ const critGaps = allP.filter(p => SCORE_MAP[p.id] >= 5 && state[p.id]?.status === 'NOT_MET');
+ const alertEl = document.getElementById('alertBanner');
+ if (critGaps.length > 0) {
+ alertEl.classList.add('show');
+ document.getElementById('alertMsg').textContent = `${critGaps.length} high-weight practice(s) not met (5-point deductions): ${critGaps.map(p=>p.id).join(', ')} — these will significantly impact your SPRS score.`;
+ } else {
+ alertEl.classList.remove('show');
+ }
+}
+
+function exportCSV() {
+ const org = document.getElementById('orgName').value || 'Organization';
+ const hdr = ['Practice ID','Domain','Practice Name','Weight (pts)','Status','Evidence','Notes','POA&M'];
+ const rows = DOMAINS.flatMap(d => d.practices.map(p => {
+ const ps = state[p.id] || {};
+ return [p.id, d.code, p.name, SCORE_MAP[p.id], statusLabel(ps.status)||'Not Assessed',
+ ps.evidence||'', ps.notes||'', ps.poam||'']
+ .map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+ }));
+ const sprsScore = (() => {
+ let s = 110;
+ DOMAINS.flatMap(d=>d.practices).forEach(p => {
+ const st = state[p.id]?.status;
+ const pts = SCORE_MAP[p.id]||1;
+ if (st==='NOT_MET') s -= pts;
+ else if (st==='PARTIAL') s -= Math.ceil(pts/2);
+ else if (st==='POAM') s -= pts;
+ });
+ return Math.max(-203,s);
+ })();
+ const csv = [`"CMMC Level 2 Self-Assessment — ${org}"`,`"SPRS Score: ${sprsScore} / 110"`,`"Date: ${document.getElementById('aDate').value}"`,`"Assessor: ${document.getElementById('assessor').value}"`, '', hdr.join(','), ...rows].join('\n');
+ const a = document.createElement('a'); a.href = 'data:text/csv,' + encodeURIComponent(csv);
+ a.download = 'cmmc-l2-' + org.replace(/\s+/g,'-').toLowerCase() + '.csv'; a.click();
+}
+
+function exportReport() {
+ const org = document.getElementById('orgName').value || 'Organization';
+ const date = document.getElementById('aDate').value;
+ const assessor = document.getElementById('assessor').value || 'GRC Analyst';
+ const allP = DOMAINS.flatMap(d => d.practices);
+ let sprs = 110;
+ let met=0, notMet=0, partial=0, poam=0;
+ allP.forEach(p => {
+ const st = state[p.id]?.status;
+ const pts = SCORE_MAP[p.id]||1;
+ if (st==='MET') met++;
+ else if (st==='NOT_MET') { sprs-=pts; notMet++; }
+ else if (st==='PARTIAL') { sprs-=Math.ceil(pts/2); partial++; }
+ else if (st==='POAM') { sprs-=pts; poam++; }
+ });
+ sprs = Math.max(-203,sprs);
+
+ const poamItems = DOMAINS.flatMap(d => d.practices.filter(p => ['NOT_MET','PARTIAL','POAM'].includes(state[p.id]?.status))
+ .map(p => ` • ${p.id} — ${p.name} [${statusLabel(state[p.id]?.status)}]${state[p.id]?.poam ? '\n Remediation: '+state[p.id].poam : ''}`)).join('\n');
+
+ const report = `CMMC LEVEL 2 SELF-ASSESSMENT REPORT
+=====================================
+Organization: ${org}
+Assessment Date: ${date}
+Prepared By: ${assessor}
+
+SPRS SCORE: ${sprs} / 110
+=======================================
+Met: ${met} practices
+Not Met: ${notMet} practices
+Partial: ${partial} practices
+POA&M: ${poam} practices
+Not Assessed: ${allP.length - met - notMet - partial - poam} practices
+
+DOMAIN SCORES
+=============
+${DOMAINS.map(d => {
+ const dMet = d.practices.filter(p => state[p.id]?.status==='MET').length;
+ const pct = Math.round((dMet/d.practices.length)*100);
+ return `${d.code} — ${d.name}: ${dMet}/${d.practices.length} (${pct}%)`;
+}).join('\n')}
+
+POA&M ITEMS
+===========
+${poamItems || 'No POA&M items identified.'}
+
+---
+Generated by GRC Elite Labs — CMMC L2 Assessment Tool
+`;
+ const a = document.createElement('a');
+ a.href = 'data:text/plain,' + encodeURIComponent(report);
+ a.download = 'cmmc-l2-report-' + org.replace(/\s+/g,'-').toLowerCase() + '.txt';
+ a.click();
+}
+
+// ── VIBRANT PROGRESS GRADIENT ─────────────────────────────────────────
+function pctColor(pct) {
+  if (pct <= 25)      return { color:'#ff2d55', shadow:'0 0 10px rgba(255,45,85,0.8),0 0 20px rgba(255,45,85,0.4)' };
+  else if (pct <= 50) return { color:'#ff9f40', shadow:'0 0 10px rgba(255,159,64,0.8),0 0 20px rgba(255,159,64,0.4)' };
+  else if (pct <= 75) return { color:'#ffd166', shadow:'0 0 10px rgba(255,209,102,0.8),0 0 20px rgba(255,209,102,0.4)' };
+  else                return { color:'#7fff6e', shadow:'0 0 10px rgba(127,255,110,0.8),0 0 20px rgba(127,255,110,0.4)' };
+}
+  // 0-25%: red→orange, 25-50%: orange→yellow, 50-75%: yellow→cyan, 75-100%: cyan→green
+function pctGradient(pct) {
+  let a, b, glow;
+  if (pct <= 25)      { a='#ff2d55'; b='#ff6b2b'; glow='rgba(255,45,85,0.55)'; }
+  else if (pct <= 50) { a='#ff6b2b'; b='#ffd166'; glow='rgba(255,159,64,0.55)'; }
+  else if (pct <= 75) { a='#ffd166'; b='#00e5ff'; glow='rgba(255,209,102,0.5)'; }
+  else                { a='#00e5ff'; b='#7fff6e'; glow='rgba(0,229,255,0.55)'; }
+  return `background:linear-gradient(90deg,${a},${b});box-shadow:0 0 8px ${glow}`;
+}
+const SP_OPTS = [
+  { value:'',        dotCls:'sp-dot-none', rowCls:'',            icon:'',  label:'— Select —' },
+  { value:'MET',     dotCls:'sp-dot-met',  rowCls:'sp-opt-met',  icon:'✓', label:'Met' },
+  { value:'NOT_MET', dotCls:'sp-dot-not',  rowCls:'sp-opt-not',  icon:'✕', label:'Not Met' },
+  { value:'PARTIAL', dotCls:'sp-dot-part', rowCls:'sp-opt-part', icon:'◑', label:'Partial' },
+  { value:'POAM',    dotCls:'sp-dot-poam', rowCls:'sp-opt-poam', icon:'⊞', label:'POA&M' },
+  { value:'NA',      dotCls:'sp-dot-na',   rowCls:'sp-opt-na',   icon:'—', label:'N/A' },
+];
+
+function buildStatusPicker(pracId, currentVal) {
+  const safeId = pracId.replace(/\./g,'_');
+  const cur = SP_OPTS.find(o => o.value === (currentVal||'')) || SP_OPTS[0];
+  const opts = SP_OPTS.map(o => `
+    <div class="sp-opt ${o.rowCls} ${o.value === (currentVal||'') ? 'sp-selected':''}"
+         onclick="selectStatus('${pracId}','${o.value}','${safeId}')">
+      <span class="sp-opt-icon">${o.icon}</span>
+      <span class="sp-opt-text">${o.label}</span>
+      <span class="sp-opt-check">✓</span>
+    </div>`).join('');
+  return `<div class="sp-wrap" id="spw-${safeId}">
+    <div class="sp-trigger" id="spt-${safeId}" onclick="toggleStatusPicker('${safeId}')">
+      <span class="sp-dot ${cur.dotCls}"></span>
+      <span class="sp-label" id="spl-${safeId}" style="color:${cur.value?'#e2e8f0':'#94a3b8'}">${cur.label}</span>
+      <span class="sp-caret">▼</span>
+    </div>
+    <div class="sp-menu" id="spm-${safeId}">${opts}</div>
+  </div>`;
+}
+
+function toggleStatusPicker(safeId) {
+  const wrap = document.getElementById('spw-'+safeId);
+  const trig = document.getElementById('spt-'+safeId);
+  const isOpen = wrap.classList.contains('sp-open');
+  document.querySelectorAll('.sp-wrap.sp-open').forEach(el => {
+    el.classList.remove('sp-open');
+    el.querySelector('.sp-trigger')?.classList.remove('sp-open');
+  });
+  if (!isOpen) { wrap.classList.add('sp-open'); trig.classList.add('sp-open'); }
+}
+
+function selectStatus(pracId, value, safeId) {
+  saveState(pracId, 'status', value);
+  const cur = SP_OPTS.find(o => o.value === value) || SP_OPTS[0];
+  const lbl = document.getElementById('spl-'+safeId);
+  const dot = document.querySelector('#spt-'+safeId+' .sp-dot');
+  if (lbl) { lbl.textContent = cur.label; lbl.style.color = cur.value?'#e2e8f0':'#94a3b8'; }
+  if (dot) { dot.className = 'sp-dot '+cur.dotCls; }
+  document.querySelectorAll('#spm-'+safeId+' .sp-opt').forEach((el,i) => {
+    el.classList.toggle('sp-selected', SP_OPTS[i].value === value);
+  });
+  const wrap = document.getElementById('spw-'+safeId);
+  const trig = document.getElementById('spt-'+safeId);
+  if(wrap) wrap.classList.remove('sp-open');
+  if(trig) trig.classList.remove('sp-open');
+  const card = document.getElementById('pc-'+safeId);
+  if (card) {
+    const statusCls = {MET:'met',NOT_MET:'not-met',PARTIAL:'partial',POAM:'poam',NA:'na'}[value]||'';
+    card.className = 'prac-card open prac-card-'+activeDomain+' '+statusCls;
+  }
+}
+
+document.addEventListener('click', function(e){
+  if (!e.target.closest('.sp-wrap')) {
+    document.querySelectorAll('.sp-wrap.sp-open').forEach(el => {
+      el.classList.remove('sp-open');
+      el.querySelector('.sp-trigger')?.classList.remove('sp-open');
+    });
+  }
+});
+
+buildSidebar();
+renderDomain();
+updateSPRS();
+function grcSave() {
+  try {
+    var inputs = document.querySelectorAll('input, textarea, select');
+    var data = {};
+    inputs.forEach(function(el) {
+      if (el.id) data[el.id] = el.value;
+    });
+    localStorage.setItem('grc_cmmc_l2_assessment', JSON.stringify(data));
+    var toast = document.getElementById('saveToast');
+    if (toast) { toast.classList.add('show'); setTimeout(function(){ toast.classList.remove('show'); }, 2000); }
+  } catch(e) {}
+}
+function grcLoad() {
+  try {
+    var saved = localStorage.getItem('grc_cmmc_l2_assessment');
+    if (!saved) return;
+    var data; try { data = JSON.parse(saved); } catch(e) { return; }
+    Object.keys(data).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) { el.value = data[id]; el.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+  } catch(e) {}
+}
+function grcClearAll() {
+  if (!confirm('Are you sure you want to clear all data?\n\nThis cannot be undone.')) return;
+  localStorage.removeItem('grc_cmmc_l2_assessment');
+  location.reload();
+}
+document.addEventListener('DOMContentLoaded', function() { setTimeout(grcLoad, 500); });
+</script>
+
+
+<div class="save-toast" id="saveToast">✓ Saved successfully</div>
+<footer style="text-align:center;padding:1.75rem 1rem 1.5rem;margin-top:3rem;border-top:1px solid rgba(255,255,255,0.07);font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:rgba(255,255,255,0.22);letter-spacing:.05em;">
+  <div style="margin-bottom:.55rem;display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;">
+    <span style="color:rgba(255,255,255,0.40);font-weight:700;letter-spacing:.1em;font-size:.7rem;">EVIDENCE-DRIVEN GRC</span>
+    <span style="opacity:.3;">·</span>
+    <a href="/terms" style="color:rgba(255,255,255,0.35);text-decoration:underline;text-underline-offset:3px;">Terms of Service</a>
+    <span style="opacity:.3;">·</span>
+    <a href="/privacy" style="color:rgba(255,255,255,0.35);text-decoration:underline;text-underline-offset:3px;">Privacy Policy</a>
+  </div>
+  <div>© 2026 GRC Elite Labs LLC · All rights reserved.</div>
+</footer>
+</body>
+</html>
